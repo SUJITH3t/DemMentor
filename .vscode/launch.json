@@ -1,0 +1,17 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "type": "java",
+      "name": "Den Mentor Backend (Debug)",
+      "request": "launch",
+      "mainClass": "com.denmentor.DenMentorApplication",
+      "projectName": "den-mentor-backend",
+      "env": {
+        "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/den_mentor",
+        "SPRING_DATASOURCE_USERNAME": "den_mentor_user",
+        "SPRING_DATASOURCE_PASSWORD": "den_mentor_pass"
+      }
+    }
+  ]
+}

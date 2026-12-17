@@ -1,0 +1,106 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Backend: Spring Boot API (8080)",
+      "type": "shell",
+      "command": "mvn spring-boot:run",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": {
+          "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/den_mentor",
+          "SPRING_DATASOURCE_USERNAME": "den_mentor_user",
+          "SPRING_DATASOURCE_PASSWORD": "den_mentor_pass"
+        }
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "java",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "Starting DenMentorApplication",
+          "endsPattern": "Started DenMentorApplication"
+        }
+      },
+      "presentation": {
+        "group": "den-mentor",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Frontend: Doctor Sales Website (5173)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/sales-website"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      },
+      "presentation": {
+        "group": "den-mentor",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Frontend: Doctor Dashboard & Admin (5174)",
+      "type": "shell",
+      "command": "npm run dev",
+      "options": {
+        "cwd": "${workspaceFolder}/doctor-dashboard"
+      },
+      "isBackground": true,
+      "problemMatcher": {
+        "owner": "vite",
+        "pattern": {
+          "regexp": "^$"
+        },
+        "background": {
+          "activeOnStart": true,
+          "beginsPattern": "VITE",
+          "endsPattern": "Local:"
+        }
+      },
+      "presentation": {
+        "group": "den-mentor",
+        "panel": "dedicated"
+      }
+    },
+    {
+      "label": "Start Den Mentor Full Stack",
+      "dependsOn": [
+        "Backend: Spring Boot API (8080)",
+        "Frontend: Doctor Sales Website (5173)",
+        "Frontend: Doctor Dashboard & Admin (5174)"
+      ],
+      "dependsOrder": "parallel",
+      "problemMatcher": []
+    },
+    {
+      "label": "Backend: Run Integration Tests",
+      "type": "shell",
+      "command": "mvn test",
+      "options": {
+        "cwd": "${workspaceFolder}/backend",
+        "env": {
+          "SPRING_DATASOURCE_URL": "jdbc:postgresql://localhost:5432/den_mentor",
+          "SPRING_DATASOURCE_USERNAME": "den_mentor_user",
+          "SPRING_DATASOURCE_PASSWORD": "den_mentor_pass"
+        }
+      },
+      "problemMatcher": []
+    }
+  ]
+}

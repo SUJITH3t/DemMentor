@@ -1,0 +1,82 @@
+services:
+  postgres:
+    image: postgres:15-alpine
+    container_name: den_mentor_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-den_mentor}
+      POSTGRES_USER: ${DB_USERNAME:-den_mentor_user}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-change_me_strong_password}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USERNAME:-den_mentor_user} -d ${DB_NAME:-den_mentor}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: den_mentor_backend
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/${DB_NAME:-den_mentor}
+      SPRING_DATASOURCE_USERNAME: ${DB_USERNAME:-den_mentor_user}
+      SPRING_DATASOURCE_PASSWORD: ${DB_PASSWORD:-change_me_strong_password}
+      SERVER_PORT: 8080
+      JWT_SECRET: ${JWT_SECRET:-den-mentor-dev-secret-key-change-in-production-minimum-64-characters-long}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:5173,http://localhost:5174}
+      STORAGE_LOCAL_PATH: /app/storage/private-medical-vault
+      RAZORPAY_KEY_ID: ${RAZORPAY_KEY_ID:-}
+      RAZORPAY_KEY_SECRET: ${RAZORPAY_KEY_SECRET:-}
+      RAZORPAY_WEBHOOK_SECRET: ${RAZORPAY_WEBHOOK_SECRET:-}
+      FCM_SERVICE_ACCOUNT_PATH: ${FCM_SERVICE_ACCOUNT_PATH:-}
+      SUPER_ADMIN_EMAIL: ${SUPER_ADMIN_EMAIL:-admin@denmentor.com}
+      SUPER_ADMIN_PASSWORD: ${SUPER_ADMIN_PASSWORD:-ChangeMeSuperAdmin!123}
+    ports:
+      - "${SERVER_PORT:-8080}:8080"
+    volumes:
+      - medical_vault:/app/storage/private-medical-vault
+
+  sales-website:
+    build:
+      context: ./sales-website
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api/v1}
+        VITE_DOCTOR_DASHBOARD_URL: ${VITE_DOCTOR_DASHBOARD_URL:-http://localhost:5174}
+        VITE_RAZORPAY_KEY_ID: ${VITE_RAZORPAY_KEY_ID:-}
+    container_name: den_mentor_sales
+    restart: unless-stopped
+    ports:
+      - "5173:80"
+    depends_on:
+      - backend
+
+  doctor-dashboard:
+    build:
+      context: ./doctor-dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:8080/api/v1}
+        VITE_WS_URL: ${VITE_WS_URL:-http://localhost:8080/ws}
+        VITE_SALES_WEBSITE_URL: ${VITE_SALES_WEBSITE_URL:-http://localhost:5173}
+        VITE_RAZORPAY_KEY_ID: ${VITE_RAZORPAY_KEY_ID:-}
+    container_name: den_mentor_dashboard
+    restart: unless-stopped
+    ports:
+      - "5174:80"
+    depends_on:
+      - backend
+
+volumes:
+  postgres_data:
+  medical_vault:
+
